@@ -9,6 +9,7 @@ using Soenneker.Dtos.HttpClientOptions;
 using Soenneker.Extensions.Configuration;
 using Soenneker.Close.HttpClients.Abstract;
 using Soenneker.Utils.HttpClientCache.Abstract;
+using Soenneker.Utils.HttpClientCache;
 
 namespace Soenneker.Close.HttpClients;
 
@@ -17,7 +18,7 @@ public sealed class CloseOpenApiHttpClient : ICloseOpenApiHttpClient
 {
     private readonly IHttpClientCache _httpClientCache;
     private readonly IConfiguration _config;
-    private readonly string _httpClientCacheKey = CreateCacheKey();
+    private readonly string _httpClientCacheKey = HttpClientCacheKey.Create();
 
     private static readonly Uri _prodBaseAddress = new("https://api.close.com/api/v1");
 
@@ -70,13 +71,6 @@ public sealed class CloseOpenApiHttpClient : ICloseOpenApiHttpClient
                 System.Security.Cryptography.CryptographicOperations.ZeroMemory(bytes);
             }
         });
-    }
-
-    private static string CreateCacheKey()
-    {
-        Span<byte> bytes = stackalloc byte[16];
-        Guid.NewGuid().TryWriteBytes(bytes);
-        return System.Buffers.Text.Base64Url.EncodeToString(bytes);
     }
 
     public void Dispose()
